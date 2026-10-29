@@ -13,7 +13,7 @@ export default function Logo({ className = "", withText = true, text = withText,
         height={size}
         style={{ width: size, height: size, objectFit: "cover", objectPosition: "50% 35%", borderRadius: 12 }}
       />
-      {text && <span className="logo-t" style={{ color: light ? "#fff" : undefined }}>CHAMBA<span>AGO</span></span>}
+      {text && <span className="logo-t" style={{ color: light ? "#fff" : undefined }}>CHAMBA<span>AGO</span><small>Servicios con confianza</small></span>}
     </span>
   );
 }
