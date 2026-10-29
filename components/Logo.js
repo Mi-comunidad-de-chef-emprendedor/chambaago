@@ -1,43 +1,20 @@
 
 'use client';
 
-import React from 'react';
-import Image from 'next/image';
+const LOGO_IMAGE = "https://hebbkx1anhila5yf.public.blob.vercel-storage.com/1792562082692-jxpD2j1zFi3BNN6dKv9OmWyPxkHfGw.jpg";
 
-interface LogoProps {
-  className?: string;
-  withText?: boolean;
-}
-
-export default function LogoChambaago({ className = '', withText = true }: LogoProps) {
+export default function Logo({ className = "", withText = true, text = withText, size = 48, light = false }) {
   return (
-    <div className={`flex items-center space-x-3 select-none ${className}`}>
-      {/* Contenedor del Isotipo del Logo */}
-      <div className="relative w-12 h-12 md:w-14 md:h-14 transition-transform hover:scale-105 duration-200">
-        <div className="absolute inset-0 bg-gradient-to-br from-[#5bbbb9] to-[#3a8b89] rounded-2xl shadow-md overflow-hidden flex items-center justify-center">
-          <Image 
-            src="/logo.png" 
-            alt="Chambaago Logo Oficial" 
-            fill
-            sizes="(max-w-7xl) 100vw"
-            priority
-            className="object-cover p-1.5"
-          />
-        </div>
-      </div>
-
-      {/* Nombre de la Marca con Tipografía Estructurada */}
-      {withText && (
-        <div className="flex flex-col justify-center leading-none">
-          <span className="text-2xl md:text-3xl font-black tracking-tight text-[#1a4f63]">
-            CHAMBA<span className="text-[#4ca6a4]">AGO</span>
-          </span>
-          <span className="text-[10px] md:text-xs font-bold tracking-widest text-[#4ca6a4] uppercase mt-0.5 pl-0.5">
-            .com
-          </span>
-        </div>
-      )}
-    </div>
+    <span className={`logo ${className}`}>
+      <img
+        src={LOGO_IMAGE}
+        alt="Logo de ChambaaGo"
+        width={size}
+        height={size}
+        style={{ width: size, height: size, objectFit: "cover", objectPosition: "50% 35%", borderRadius: 12 }}
+      />
+      {text && <span className="logo-t" style={{ color: light ? "#fff" : undefined }}>CHAMBA<span>AGO</span><small>Servicios con confianza</small></span>}
+    </span>
   );
 }
 
