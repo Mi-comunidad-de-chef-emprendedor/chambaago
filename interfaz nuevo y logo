@@ -1,0 +1,193 @@
+'use client';
+
+import React from 'react';
+import Image from 'next/image';
+
+export default function ChambaagoHome() {
+  // Lista exacta de profesionales según la captura que enviaste
+  const profesionales = [
+    { 
+      name: 'Luis', 
+      title: 'Mecánico Experto', 
+      desc: 'Profesionales verificados, verificadoras y certificadores.', 
+      img: '/team/luis.png' 
+    },
+    { 
+      name: 'Ana', 
+      title: 'Limpieza Profunda', 
+      desc: 'Conoce a los profesionales certificados que simplifican tu vida.', 
+      img: '/team/ana.png' 
+    },
+    { 
+      name: 'Isabel', 
+      title: 'Soporte Técnico', 
+      desc: 'Conoce a los profesionales certificados que simplifican tu vida.', 
+      img: '/team/isabel.png' 
+    },
+    { 
+      name: 'David', 
+      title: 'Entrega Rápida', 
+      desc: 'Conoce a profesionales certificados que necesitan servicios.', 
+      img: '/team/david.png' 
+    },
+    { 
+      name: 'Jorge', 
+      title: 'Jardinería y Paisajismo', 
+      desc: 'Prestaciones para jardinería y paisajismo.', 
+      img: '/team/jorge.png' 
+    },
+  ];
+
+  return (
+    <div className="min-h-screen font-sans bg-[#eef7f6]">
+      {/* ─── ENCABEZADO Y LOGO DE LA CAPTURA ─── */}
+      <header className="bg-white shadow-sm sticky top-0 z-50">
+        <div className="max-w-7xl mx-auto px-4 py-3 flex items-center justify-between">
+          
+          {/* Contenedor del Logo Oficial */}
+          <div className="flex items-center space-x-3 cursor-pointer">
+            <div className="w-12 h-12 relative rounded-xl overflow-hidden shadow-sm">
+              <Image 
+                src="/logo.png" 
+                alt="Chambaago Logo" 
+                fill
+                className="object-cover"
+              />
+            </div>
+            <span className="text-2xl font-black text-[#1a4f63] tracking-wide">
+              CHAMBA<span className="text-[#4ca6a4]">AGO</span>
+            </span>
+          </div>
+
+          {/* Menú de Navegación */}
+          <nav className="hidden md:flex space-x-6 font-medium text-gray-600">
+            <a href="#" className="hover:text-[#4ca6a4] transition">Inicio</a>
+            <a href="#" className="hover:text-[#4ca6a4] transition">Servicios</a>
+            <a href="#" className="hover:text-[#4ca6a4] transition">Cómo Funciona</a>
+            <a href="#" className="hover:text-[#4ca6a4] transition">Sobre Nosotros</a>
+            <a href="#" className="hover:text-[#4ca6a4] transition">Contacto</a>
+          </nav>
+
+          {/* Buscador de la Interfaz */}
+          <div className="flex items-center space-x-4">
+            <div className="relative">
+              <input 
+                type="text" 
+                placeholder="Buscar" 
+                className="pl-8 pr-3 py-1.5 rounded-md bg-gray-50 border border-gray-200 text-sm focus:outline-none focus:border-[#4ca6a4]"
+              />
+              <span className="absolute left-2.5 top-2 text-gray-400 text-sm">🔍</span>
+            </div>
+            <select className="bg-gray-100 border-none text-xs p-1.5 rounded font-bold text-gray-700">
+              <option>ES 🇵🇪</option>
+              <option>EN 🇺🇸</option>
+            </select>
+          </div>
+        </div>
+      </header>
+
+      {/* ─── SECCIÓN HERO / BIENVENIDA ─── */}
+      <main className="max-w-7xl mx-auto px-4 py-12">
+        <section className="text-center my-8 max-w-3xl mx-auto">
+          <h1 className="text-4xl md:text-5xl font-black text-[#1a4f63] mb-4">
+            CHAMBAAGO: Expertos Reales<br />Soluciones a Tu Medida.
+          </h1>
+          <p className="text-gray-600 text-base font-medium">
+            Conoce a los profesionales certificados que simplifican tu vida
+          </p>
+        </section>
+
+        {/* ─── NUESTRA MISIÓN Y NUESTRA VISIÓN (TEXTO EXACTO) ─── */}
+        <section className="grid md:grid-cols-2 gap-8 my-12">
+          {/* Tarjeta Misión */}
+          <div className="bg-[#1a4f63] text-white p-8 rounded-xl shadow-lg">
+            <h2 className="text-xl font-black mb-4 tracking-wider">NUESTRA MISIÓN</h2>
+            <p className="text-teal-50 text-sm leading-relaxed font-light">
+              Nuestra misión es empoderar a los profesionales locales y facilitar a los clientes el acceso a servicios confiables, seguros y de alta calidad, creando conexiones valiosas.
+            </p>
+          </div>
+
+          {/* Tarjeta Visión */}
+          <div className="bg-[#2d3748] text-white p-8 rounded-xl shadow-lg">
+            <h2 className="text-xl font-black mb-4 tracking-wider">NUESTRA VISIÓN</h2>
+            <p className="text-gray-100 text-sm leading-relaxed font-light">
+              Nuestra visión es ser la plataforma de servicios locales líder y más trusted de la región, innovando en cómo las personas encuentran expertos y transformando vidas.
+            </p>
+          </div>
+        </section>
+
+        {/* Botón de Perfiles */}
+        <div className="text-center my-10">
+          <button className="bg-[#4ca6a4] hover:bg-[#3b8785] text-white font-bold py-3 px-8 rounded-md shadow transition text-sm">
+            Ver Perfiles Individuales
+          </button>
+        </div>
+
+        {/* ─── FILA DE PERFILES DE PROFESIONALES ─── */}
+        <section className="my-16">
+          <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-5 gap-4">
+            {profesionales.map((prof, index) => (
+              <div key={index} className="bg-white rounded-xl shadow-sm p-4 text-center border border-gray-100 flex flex-col justify-between">
+                <div>
+                  {/* Foto de Perfil Redonda */}
+                  <div className="w-20 h-20 relative mx-auto mb-4 rounded-full overflow-hidden border-2 border-gray-100 bg-gray-50">
+                    <Image 
+                      src={prof.img} 
+                      alt={prof.name}
+                      fill
+                      className="object-cover"
+                    />
+                  </div>
+                  <h3 className="font-bold text-gray-800 text-sm">{prof.name} - <span className="text-[#4ca6a4] font-semibold text-xs">{prof.title}</span></h3>
+                  <p className="text-[11px] text-gray-500 mt-2 leading-tight">{prof.desc}</p>
+                </div>
+                <button className="mt-4 text-xs font-bold text-[#1a4f63] hover:underline">
+                  Ver Perfil
+                </button>
+              </div>
+            ))}
+          </div>
+        </section>
+
+        {/* ─── SECCIÓN ¿QUIERES UNIRTE? ─── */}
+        <section className="text-center my-16 py-8 border-t border-b border-gray-200">
+          <h2 className="text-2xl font-black text-[#1a4f63] mb-4">¿Quieres Unirte?</h2>
+          <button className="bg-[#1a4f63] hover:bg-[#143e4e] text-white font-bold py-2.5 px-8 rounded-md shadow transition text-sm">
+            Ver Oportunidades
+          </button>
+        </section>
+      </main>
+
+      {/* ─── PIE DE PÁGINA / FOOTER MATRIZ ─── */}
+      <footer className="bg-[#1a4f63] text-white pt-12 pb-6">
+        <div className="max-w-7xl mx-auto px-4 grid grid-cols-2 md:grid-cols-4 gap-8 text-xs">
+          <div>
+            <ul className="space-y-2 font-medium">
+              <li><a href="#" className="hover:underline">Inicio</a></li>
+              <li><a href="#" className="hover:underline">Cómo Funciona</a></li>
+              <li><a href="#" className="hover:underline">Sobre Nosotros</a></li>
+            </ul>
+          </div>
+          <div>
+            <ul className="space-y-2 font-medium">
+              <li><a href="#" className="hover:underline">Servicios</a></li>
+              <li><a href="#" className="hover:underline">Amos</a></li>
+              <li><a href="#" className="hover:underline">Contratos</a></li>
+            </ul>
+          </div>
+          <div>
+            <ul className="space-y-2 font-medium">
+              <li><a href="#" className="hover:underline">Atención</a></li>
+              <li><a href="#" className="hover:underline">Preso</a></li>
+              <li><a href="#" className="hover:underline">Contacto</a></li>
+            </ul>
+          </div>
+          <div className="flex flex-col justify-between items-end md:items-start">
+            <span className="text-xl font-black tracking-wider text-teal-400">CHAMBAAGO</span>
+            <span className="text-[10px] text-gray-400 mt-4">© 2026 Chambaago.com</span>
+          </div>
+        </div>
+      </footer>
+    </div>
+  );
+}
