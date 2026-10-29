@@ -1,0 +1,33 @@
+"use client";
+import { useState, useEffect, useCallback } from "react";
+import { api, useUser, Auth, gps, foto, ver as verMapa } from "@/lib/client";
+const SEG = { pago_confirmado_en_custodia: "Pago en custodia", en_camino: "Profesional en camino", en_sitio: "En el sitio", completado: "Completado" };
+export default function Cliente() {
+  const [u, setU, ready] = useUser("cliente");
+  const [sols, setSols] = useState([]); const [servs, setServs] = useState([]); const [cots, setCots] = useState({}); const [pago, setPago] = useState(null);
+  const [f, setF] = useState({}); const [loc, setLoc] = useState(null); const [err, setErr] = useState("");
+  const load = useCallback(async () => { if (!u) return;
+    setSols(await api("/api/solicitudes")); setServs(await api("/api/servicios")); }, [u]);
+  useEffect(() => { load(); }, [load]);
+  if (!ready) return null; if (!u) return <Auth rol="cliente" onUser={setU} />;
+  const set = (k) => (e) => setF({ ...f, [k]: e.target.value });
+  const ubicar = async () => { setErr(""); try { setLoc(await gps()); } catch (x) { setErr(x.message); } };
+  const crear = async (e) => { e.preventDefault(); setErr(""); if (!loc) return setErr("Marca tu ubicación exacta con el GPS"); if (!f.url_evidencia) return setErr("Sube una foto del problema"); try { await api("/api/solicitudes", { body: { ...f, ...loc } }); e.target.reset(); setF({}); setLoc(null); load(); } catch (x) { setErr(x.message); } };
+  const ver = async (id) => setCots({ ...cots, [id]: await api("/api/cotizaciones?solicitud_id=" + id) });
+  const aceptar = async (id) => { try { setPago(await api(`/api/cotizaciones/${id}/aceptar`, { body: {} })); load(); } catch (x) { setErr(x.message); } };
+  return (<div><p>Hola, {u.nombre} · <a href="#" onClick={() => setU(null)}>salir</a></p>
+    {pago && <div className="card"><h3>Paga por Yape para confirmar</h3><p>Monto: <b>S/ {pago.total}</b><br />Yape: <b>{pago.pago.yape}</b> a nombre de {pago.pago.titular}<br />Referencia: {pago.pago.referencia}</p>
+      <a href={pago.whatsapp} target="_blank">Enviar comprobante por WhatsApp</a> · <a href="#" onClick={() => setPago(null)}>cerrar</a></div>}
+    <form className="card" onSubmit={crear}><h2>Nueva solicitud</h2>
+      <input placeholder="Categoría (ej. Gasfitería)" required onChange={set("categoria")} /><textarea placeholder="Describe el problema" required onChange={set("descripcion")} />
+      <input placeholder="Dirección" required onChange={set("direccion_texto")} /><label>Foto del problema (obligatoria)<input type="file" accept="image/*" required onChange={async (e) => { try { setF({ ...f, url_evidencia: await foto(e.target.files[0]) }); } catch (x) { setErr(x.message); } }} /></label>
+      <button type="button" className="sec" onClick={ubicar}>{loc ? "Ubicación marcada ✔ (tocar para actualizar)" : "Marcar mi ubicación exacta (GPS)"}</button>
+      {err && <p className="err">{err}</p>}<button>Publicar</button></form>
+    <h2>Mis solicitudes</h2>
+    {sols.map((s) => (<div className="card" key={s.id}><b>{s.categoria}</b> <span className="tag">{s.estado}</span><p>{s.descripcion}</p><small>{s.direccion_texto}</small>
+      {s.estado === "abierta" && <button className="sec" onClick={() => ver(s.id)}>Ver cotizaciones ({s.n_cotizaciones})</button>}
+      {(cots[s.id] || []).map((c) => (<div className="row" key={c.id}><span>{c.nombre} ({c.especialidad}){c.verificado ? " ✔" : ""} · S/ {c.precio_propuesto} · llega en {c.tiempo_estimado_llegada}</span>
+        {s.estado === "abierta" && <button onClick={() => aceptar(c.id)}>Aceptar</button>}</div>))}</div>))}
+    <h2>Servicios activos</h2>
+    {servs.map((a) => (<div className="card" key={a.id}><b>{a.categoria}</b> · S/ {a.precio_propuesto}<br /><span className="tag">{SEG[a.estado_seguimiento] || a.estado_seguimiento}</span> · llega en {a.tiempo_estimado_llegada}{a.profesional_latitud && a.estado_seguimiento !== "completado" && <> · <a href={verMapa(a.profesional_latitud, a.profesional_longitud)} target="_blank">Ver dónde viene el profesional</a></>}</div>))}</div>);
+}

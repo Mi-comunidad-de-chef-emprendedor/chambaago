@@ -1,0 +1,7 @@
+services:
+  db:
+    image: postgres:16
+    environment: { POSTGRES_USER: chambaago, POSTGRES_PASSWORD: chambaago, POSTGRES_DB: chambaago }
+    ports: ["5432:5432"]
+    volumes: [pgdata:/var/lib/postgresql/data]
+volumes: { pgdata: {} }
