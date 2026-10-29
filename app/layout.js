@@ -1,6 +1,6 @@
 import "./globals.css";
 import Logo from "@/components/Logo";
-export const metadata = { title: "ChambaaGo — Profesionales verificados, donde los necesitas", description: "Publica tu problema con foto y ubicación, compara cotizaciones de profesionales verificados y paga seguro." };
+export const metadata = { title: "ChambaaGo — Profesionales verificados, donde los necesitas", description: "ChambaaGo conecta personas con profesionales confiables para resolver servicios a domicilio de forma rápida y segura." };
 export default function L({ children }) {
   return (<html lang="es"><body>
     <header className="top"><div className="wrap bar"><a href="/" aria-label="ChambaaGo inicio"><Logo /></a>

@@ -19,7 +19,7 @@ export default function Home() {
       <p className="lead">Publica tu problema con foto y ubicación, compara cotizaciones y elige a quien realizará el trabajo. Rápido, claro y seguro.</p>
       <div className="cta"><a className="btn-p" href="/cliente">Necesito un servicio</a><a className="btn-o" href="/profesional">Soy profesional</a></div>
       <ul className="ticks"><li>Identidad verificada</li><li>Cotizaciones en minutos</li><li>Llegada por GPS</li></ul></div>
-      <div className="hero-art" aria-hidden="true"><div className="card-art"><Logo size={72} text={false} /><b>Tu servicio, en camino</b><span>Llega en 15 min · S/ 80</span><i /></div></div></div></section>
+      <div className="hero-art"><img className="hero-cover" src="https://hebbkx1anhila5yf.public.blob.vercel-storage.com/1792562336307-LNMRIGsPLIbm7NuRZjIous8Prto7dB.jpg" alt="Interfaz de ChambaaGo para conectar clientes con profesionales" /></div></div></section>
 
     <section id="como-funciona" className="sec"><div className="wrap"><h2 className="h2">Cómo funciona</h2><p className="sub">Cuatro pasos desde el problema hasta la solución.</p>
       <div className="grid4">{pasos.map(([n, t, d]) => (<div className="step" key={n}><span className="num">{n}</span><h3>{t}</h3><p>{d}</p></div>))}</div></div></section>
