@@ -15,7 +15,7 @@ export default function Home() {
   return (<>
     <section className="hero"><div className="wrap hero-in"><div>
       <span className="pill">Servicios técnicos a domicilio</span>
-      <h1>Profesionales verificados, <em>donde los necesitas</em></h1>
+      <h1>Encuentra ayuda confiable, <em>cuando la necesitas</em></h1>
       <p className="lead">Publica tu problema con foto y ubicación, compara cotizaciones y elige a quien realizará el trabajo. Rápido, claro y seguro.</p>
       <div className="cta"><a className="btn-p" href="/cliente">Necesito un servicio</a><a className="btn-o" href="/profesional">Soy profesional</a></div>
       <ul className="ticks"><li>Identidad verificada</li><li>Cotizaciones en minutos</li><li>Llegada por GPS</li></ul></div>
