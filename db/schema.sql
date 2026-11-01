@@ -80,3 +80,5 @@ ALTER TABLE servicios_activos ADD COLUMN IF NOT EXISTS payout_enviado_at TIMESTA
 ALTER TABLE servicios_activos ADD COLUMN IF NOT EXISTS payout_confirmado_at TIMESTAMP;
 CREATE INDEX IF NOT EXISTS idx_servicios_pago_estado ON servicios_activos(pago_estado);
 CREATE INDEX IF NOT EXISTS idx_servicios_payout_estado ON servicios_activos(payout_estado);
+
+ALTER TABLE servicios_activos ALTER COLUMN estado_seguimiento SET DEFAULT 'pendiente_pago';
