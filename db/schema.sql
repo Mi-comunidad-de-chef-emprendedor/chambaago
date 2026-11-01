@@ -67,3 +67,16 @@ CREATE TABLE IF NOT EXISTS resenas (
   fecha_creacion TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP
 );
 CREATE INDEX IF NOT EXISTS idx_resenas_profesional ON resenas(profesional_id, fecha_creacion DESC);
+
+-- Control de cobro del cliente y liquidación al profesional.
+ALTER TABLE servicios_activos ADD COLUMN IF NOT EXISTS pago_estado VARCHAR(20) NOT NULL DEFAULT 'pendiente'
+  CHECK (pago_estado IN ('pendiente','en_revision','confirmado','rechazado'));
+ALTER TABLE servicios_activos ADD COLUMN IF NOT EXISTS comprobante_pago_cliente TEXT;
+ALTER TABLE servicios_activos ADD COLUMN IF NOT EXISTS pago_confirmado_at TIMESTAMP;
+ALTER TABLE servicios_activos ADD COLUMN IF NOT EXISTS payout_estado VARCHAR(20) NOT NULL DEFAULT 'pendiente'
+  CHECK (payout_estado IN ('pendiente','enviado','confirmado'));
+ALTER TABLE servicios_activos ADD COLUMN IF NOT EXISTS payout_comprobante TEXT;
+ALTER TABLE servicios_activos ADD COLUMN IF NOT EXISTS payout_enviado_at TIMESTAMP;
+ALTER TABLE servicios_activos ADD COLUMN IF NOT EXISTS payout_confirmado_at TIMESTAMP;
+CREATE INDEX IF NOT EXISTS idx_servicios_pago_estado ON servicios_activos(pago_estado);
+CREATE INDEX IF NOT EXISTS idx_servicios_payout_estado ON servicios_activos(payout_estado);
