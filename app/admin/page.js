@@ -1,20 +1,95 @@
 "use client";
 import { useState, useEffect, useCallback } from "react";
-import { api, Auth } from "@/lib/client";
+import { api, Auth, foto } from "@/lib/client";
+
 export default function Admin() {
-  const [me, setMe] = useState(undefined); const [rows, setRows] = useState([]); const [profs, setProfs] = useState([]);
-  const load = useCallback(() => { api("/api/admin/comisiones").then(setRows).catch(() => {}); api("/api/admin/profesionales").then(setProfs).catch(() => {}); }, []);
-  useEffect(() => { api("/api/me").then((m) => { setMe(m); if (m?.admin) load(); }).catch(() => setMe(null)); }, [load]);
-  const act = async (id, accion) => { await api(`/api/admin/comisiones/${id}`, { body: { accion } }); load(); };
-  const pro = async (id, accion) => { await api(`/api/admin/profesionales/${id}`, { body: { accion } }); load(); };
+  const [me, setMe] = useState(undefined);
+  const [profs, setProfs] = useState([]);
+  const [pagos, setPagos] = useState([]);
+  const [paymentProofs, setPaymentProofs] = useState({});
+  const [liquidaciones, setLiquidaciones] = useState([]);
+  const [err, setErr] = useState("");
+  const [busy, setBusy] = useState("");
+
+  const load = useCallback(async () => {
+    const results = await Promise.allSettled([
+      api("/api/admin/profesionales"),
+      api("/api/admin/pagos"),
+      api("/api/admin/liquidaciones"),
+    ]);
+    setProfs(results[0].status === "fulfilled" ? results[0].value : []);
+    setPagos(results[1].status === "fulfilled" ? results[1].value : []);
+    setLiquidaciones(results[2].status === "fulfilled" ? results[2].value : []);
+    const failed = results.find((r) => r.status === "rejected");
+    if (failed) setErr(failed.reason?.message || "No se pudieron actualizar todos los paneles");
+  }, []);
+
+  useEffect(() => {
+    api("/api/me").then((m) => { setMe(m); if (m?.admin) load(); }).catch(() => setMe(null));
+  }, [load]);
+
+  const profesional = async (id, accion) => {
+    setBusy("pro-" + id); setErr("");
+    try { await api("/api/admin/profesionales/" + id, { body: { accion } }); await load(); }
+    catch (x) { setErr(x.message); } finally { setBusy(""); }
+  };
+  const pago = async (id, accion) => {
+    setBusy("pago-" + id); setErr("");
+    try { await api("/api/admin/pagos/" + id, { body: { accion } }); await load(); }
+    catch (x) { setErr(x.message); } finally { setBusy(""); }
+  };
+  const verComprobante = async (id) => {
+    setBusy("proof-" + id); setErr("");
+    try { const data = await api("/api/admin/pagos/" + id); setPaymentProofs((prev) => ({ ...prev, [id]: data.comprobante_pago_cliente })); }
+    catch (x) { setErr(x.message); } finally { setBusy(""); }
+  };
+  const enviarLiquidacion = async (id, file) => {
+    if (!file) return;
+    setBusy("payout-" + id); setErr("");
+    try {
+      const comprobante = await foto(file);
+      await api("/api/admin/liquidaciones/" + id, { body: { comprobante } });
+      await load();
+    } catch (x) { setErr(x.message); } finally { setBusy(""); }
+  };
+
   if (me === undefined) return null;
   if (!me?.admin) return <div><p>Acceso solo para el administrador.</p><Auth rol="cliente" onUser={(u) => { setMe(u); if (u.admin) load(); }} /></div>;
-  return (<div><h2>Profesionales por verificar</h2>{!profs.length && <p>Ninguno pendiente.</p>}
-    {profs.map((p) => (<div className="card" key={p.id}><b>{p.nombre}</b> · {p.especialidad} · tel. {p.telefono}<br />{p.tipo_documento}: <b>{p.documento_identidad}</b>
-      <img src={p.foto_documento} alt="documento" style={{ maxWidth: "100%", marginTop: 8, borderRadius: 8 }} />
-      <div className="row"><button className="sec" onClick={() => pro(p.id, "rechazar")}>Rechazar</button><button onClick={() => pro(p.id, "aprobar")}>Aprobar</button></div></div>))}
-    <h2>Comisiones por confirmar</h2>{!rows.length && <p>No hay comprobantes pendientes.</p>}
-    {rows.map((r) => (<div className="card" key={r.id}><b>{r.profesional}</b> · {r.categoria} · tel. {r.telefono}<br />Debe pagar: <b>S/ {r.comision_plataforma}</b> (10% de S/ {r.precio_propuesto})
-      <img src={r.comprobante_comision} alt="comprobante" style={{ maxWidth: "100%", marginTop: 8, borderRadius: 8 }} />
-      <div className="row"><button className="sec" onClick={() => act(r.id, "rechazar")}>Rechazar</button><button onClick={() => act(r.id, "confirmar")}>Confirmar pago</button></div></div>))}</div>);
+
+  return (
+    <div className="admin-workspace">
+      <div className="dashboard-heading"><div><span className="section-kicker">CENTRO DE CONTROL</span><h2>Administración CHAMBAAGO</h2><p>Verifica profesionales, valida pagos y controla las liquidaciones.</p></div><button className="sec" onClick={load}>↻ Actualizar panel</button></div>
+      {err && <p className="err">{err}</p>}
+      <div className="admin-metrics">
+        <div><strong>{profs.length}</strong><span>Profesionales por verificar</span></div>
+        <div><strong>{pagos.length}</strong><span>Pagos por revisar</span></div>
+        <div><strong>{liquidaciones.length}</strong><span>Liquidaciones pendientes</span></div>
+      </div>
+
+      <section className="admin-section"><div className="admin-section-title"><div><span className="section-kicker">CONTROL DE CALIDAD</span><h3>Verificación de profesionales</h3></div><span className="tag">{profs.length} pendientes</span></div>
+        {!profs.length && <p className="empty-state">No hay profesionales pendientes de verificación.</p>}
+        <div className="admin-list">{profs.map((p) => <article className="admin-item" key={p.id}><div className="admin-item-main"><div><h4>{p.nombre}</h4><p>{p.especialidad} · {p.telefono}</p><small>{p.tipo_documento}: {p.documento_identidad}</small></div><span className="status-chip">IDENTIDAD PENDIENTE</span></div>
+          {p.foto_documento && <a href={p.foto_documento} target="_blank" rel="noreferrer"><img className="admin-proof" src={p.foto_documento} alt="Documento del profesional" /></a>}
+          <div className="admin-actions"><button className="sec" disabled={busy==="pro-"+p.id} onClick={() => profesional(p.id,"rechazar")}>Rechazar</button><button disabled={busy==="pro-"+p.id} onClick={() => profesional(p.id,"aprobar")}>Aprobar profesional</button></div>
+        </article>)}</div>
+      </section>
+
+      <section className="admin-section"><div className="admin-section-title"><div><span className="section-kicker">COBROS</span><h3>Comprobantes de clientes</h3><p>El cliente paga el 100%. Aprueba solo después de verificar el abono recibido.</p></div><span className="tag">{pagos.length} por revisar</span></div>
+        {!pagos.length && <p className="empty-state">No hay comprobantes pendientes de revisión.</p>}
+        <div className="admin-list">{pagos.map((p) => <article className="admin-item" key={p.id}><div className="admin-item-main"><div><h4>Servicio #{p.id} · {p.categoria}</h4><p>Cliente: {p.cliente} ({p.telefono_cliente})</p><small>Profesional: {p.profesional} · Total: S/ {p.precio_propuesto}</small></div><span className="status-chip">PAGO EN REVISIÓN</span></div>
+          {paymentProofs[p.id] ? <a href={paymentProofs[p.id]} target="_blank" rel="noreferrer"><img className="admin-proof" src={paymentProofs[p.id]} alt="Comprobante de pago del cliente" /></a> : <button className="sec" disabled={busy==="proof-"+p.id} onClick={() => verComprobante(p.id)}>Ver comprobante</button>}
+          <div className="admin-actions"><button className="sec" disabled={busy==="pago-"+p.id} onClick={() => pago(p.id,"rechazar")}>Rechazar comprobante</button><button disabled={busy==="pago-"+p.id} onClick={() => pago(p.id,"confirmar")}>Confirmar pago recibido</button></div>
+        </article>)}</div>
+      </section>
+
+      <section className="admin-section"><div className="admin-section-title"><div><span className="section-kicker">LIQUIDACIONES</span><h3>Transferencias a profesionales</h3><p>Tras completar el servicio y recibir la reseña del cliente, transfiere manualmente el 90% y registra el comprobante.</p></div><span className="tag">{liquidaciones.length} pendientes</span></div>
+        {!liquidaciones.length && <p className="empty-state">No hay liquidaciones listas para enviar.</p>}
+        <div className="admin-list">{liquidaciones.map((p) => <article className="admin-item" key={p.id}><div className="admin-item-main"><div><h4>Servicio #{p.id} · {p.categoria}</h4><p>Profesional: {p.profesional} ({p.telefono_profesional})</p><small>Cliente: {p.cliente} · Cobro total: S/ {p.precio_propuesto}</small></div><strong className="payout-amount">S/ {p.monto_profesional}</strong></div>
+          <div className="payout-breakdown"><span>Profesional 90% <b>S/ {p.monto_profesional}</b></span><span>Plataforma 10% <b>S/ {p.comision_plataforma}</b></span></div>
+          <label>Adjunta el comprobante de la transferencia realizada<input type="file" accept="image/png,image/jpeg,image/webp" disabled={busy==="payout-"+p.id} onChange={(e) => enviarLiquidacion(p.id,e.target.files?.[0])} /></label>
+          <small className="admin-hint">Primero realiza la transferencia por tu canal bancario. Al subir el comprobante, el profesional podrá confirmar la recepción.</small>
+        </article>)}</div>
+      </section>
+    </div>
+  );
 }
