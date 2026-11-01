@@ -1,5 +1,5 @@
 "use client";
-import { useState, useEffect, useCallback } from "react";
+import { useState, useEffect, useCallback, useRef } from "react";
 import { api, Auth, foto } from "@/lib/client";
 
 export default function Admin() {
@@ -7,7 +7,8 @@ export default function Admin() {
   const [profs, setProfs] = useState([]);
   const [pagos, setPagos] = useState([]);
   const [pagosOffset, setPagosOffset] = useState(0);
-  const [pagosLoadedOffset, setPagosLoadedOffset] = useState(0);
+  const pagosLoadedOffset = useRef(0);
+  const [pagosPageOffset, setPagosPageOffset] = useState(0);
   const [pagosHasNext, setPagosHasNext] = useState(false);
   const [paymentProofs, setPaymentProofs] = useState({});
   const [liquidaciones, setLiquidaciones] = useState([]);
@@ -25,14 +26,15 @@ export default function Admin() {
     if (results[1].status === "fulfilled") {
       const paymentRows = results[1].value;
       setPagos(paymentRows.slice(0, 30));
-      setPagosLoadedOffset(pagosOffset);
+      pagosLoadedOffset.current = pagosOffset;
+      setPagosPageOffset(pagosOffset);
       setPagosHasNext(paymentRows.length > 30);
     }
     setLiquidaciones((prev) => results[2].status === "fulfilled" ? results[2].value : prev);
-    if (results[1].status === "rejected") setPagosOffset(pagosLoadedOffset);
+    if (results[1].status === "rejected") setPagosOffset(pagosLoadedOffset.current);
     const failed = results.find((r) => r.status === "rejected");
     if (failed) setErr(failed.reason?.message || "No se pudieron actualizar todos los paneles");
-  }, [pagosOffset, pagosLoadedOffset]);
+  }, [pagosOffset]);
 
   useEffect(() => {
     api("/api/me").then((m) => { setMe(m); if (m?.admin) load(); }).catch(() => setMe(null));
@@ -92,7 +94,7 @@ export default function Admin() {
         </article>)}</div>
         <div className="admin-actions">
           <button className="sec" disabled={pagosOffset === 0 || Boolean(busy)} onClick={() => setPagosOffset((value) => Math.max(0, value - 30))}>Anterior</button>
-          <span className="admin-hint">Mostrando {pagos.length ? pagosLoadedOffset + 1 : 0}–{pagosLoadedOffset + pagos.length}</span>
+          <span className="admin-hint">Mostrando {pagos.length ? pagosPageOffset + 1 : 0}–{pagosPageOffset + pagos.length}</span>
           <button disabled={!pagosHasNext || Boolean(busy)} onClick={() => setPagosOffset((value) => value + 30)}>Siguiente</button>
         </div>
       </section>
