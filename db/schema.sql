@@ -54,3 +54,16 @@ ALTER TABLE solicitudes_servicio ADD COLUMN IF NOT EXISTS latitud NUMERIC(10,8);
 ALTER TABLE solicitudes_servicio ADD COLUMN IF NOT EXISTS longitud NUMERIC(11,8);
 ALTER TABLE profesionales ADD COLUMN IF NOT EXISTS tipo_documento VARCHAR(20);
 ALTER TABLE profesionales ADD COLUMN IF NOT EXISTS foto_documento TEXT;
+
+-- Reseña obligatoria del cliente para cerrar el servicio.
+ALTER TABLE servicios_activos ADD COLUMN IF NOT EXISTS cerrado_at TIMESTAMP;
+CREATE TABLE IF NOT EXISTS resenas (
+  id SERIAL PRIMARY KEY,
+  servicio_id INT NOT NULL UNIQUE REFERENCES servicios_activos(id) ON DELETE CASCADE,
+  cliente_id INT NOT NULL REFERENCES usuarios(id) ON DELETE CASCADE,
+  profesional_id INT NOT NULL REFERENCES profesionales(id) ON DELETE CASCADE,
+  calificacion SMALLINT NOT NULL CHECK (calificacion BETWEEN 1 AND 5),
+  comentario TEXT NOT NULL CHECK (char_length(trim(comentario)) BETWEEN 8 AND 1200),
+  fecha_creacion TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP
+);
+CREATE INDEX IF NOT EXISTS idx_resenas_profesional ON resenas(profesional_id, fecha_creacion DESC);
