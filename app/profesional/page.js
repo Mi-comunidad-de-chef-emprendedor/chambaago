@@ -4,7 +4,7 @@ import { api, useUser, Auth, mapa, ver as verMapa, gps } from "@/lib/client";
 export default function Prof() {
   const [u, setU, ready] = useUser("profesional");
   const [abiertas, setA] = useState([]); const [mis, setM] = useState([]); const [servs, setS] = useState([]); const [f, setF] = useState({}); const [err, setErr] = useState("");
-  useEffect(() => { api("/api/config").then(setCfg); }, []);
+
   const load = useCallback(async () => { if (!u) return;
     setA(await api("/api/solicitudes")); setM(await api("/api/cotizaciones?mias=1")); setS(await api("/api/servicios")); }, [u]);
   useEffect(() => { load(); }, [load]);
