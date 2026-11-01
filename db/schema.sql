@@ -69,8 +69,21 @@ CREATE TABLE IF NOT EXISTS resenas (
 CREATE INDEX IF NOT EXISTS idx_resenas_profesional ON resenas(profesional_id, fecha_creacion DESC);
 
 -- Control de cobro del cliente y liquidación al profesional.
-ALTER TABLE servicios_activos ADD COLUMN IF NOT EXISTS pago_estado VARCHAR(20) NOT NULL DEFAULT 'pendiente'
-  CHECK (pago_estado IN ('pendiente','en_revision','confirmado','rechazado'));
+ALTER TABLE servicios_activos ADD COLUMN IF NOT EXISTS pago_estado VARCHAR(20);
+-- Backfill using the existing service lifecycle before enforcing the new default.
+UPDATE servicios_activos
+SET pago_estado='confirmado', pago_confirmado_at=COALESCE(pago_confirmado_at, now())
+WHERE estado_seguimiento IN ('pago_confirmado_en_custodia','en_camino','en_sitio','completado')
+  AND (pago_estado IS NULL OR pago_estado='pendiente');
+UPDATE servicios_activos SET pago_estado='pendiente' WHERE pago_estado IS NULL;
+ALTER TABLE servicios_activos ALTER COLUMN pago_estado SET DEFAULT 'pendiente';
+ALTER TABLE servicios_activos ALTER COLUMN pago_estado SET NOT NULL;
+DO $ BEGIN
+  IF NOT EXISTS (SELECT 1 FROM pg_constraint WHERE conname='servicios_activos_pago_estado_check') THEN
+    ALTER TABLE servicios_activos ADD CONSTRAINT servicios_activos_pago_estado_check
+      CHECK (pago_estado IN ('pendiente','en_revision','confirmado','rechazado'));
+  END IF;
+END $;
 ALTER TABLE servicios_activos ADD COLUMN IF NOT EXISTS comprobante_pago_cliente TEXT;
 ALTER TABLE servicios_activos ADD COLUMN IF NOT EXISTS pago_confirmado_at TIMESTAMP;
 ALTER TABLE servicios_activos ADD COLUMN IF NOT EXISTS payout_estado VARCHAR(20) NOT NULL DEFAULT 'pendiente'
@@ -83,8 +96,3 @@ CREATE INDEX IF NOT EXISTS idx_servicios_payout_estado ON servicios_activos(payo
 
 ALTER TABLE servicios_activos ALTER COLUMN estado_seguimiento SET DEFAULT 'pendiente_pago';
 
--- Preserve as paid the legacy services that were already running before payment review was introduced.
-UPDATE servicios_activos
-SET pago_estado='confirmado', pago_confirmado_at=COALESCE(pago_confirmado_at, now())
-WHERE estado_seguimiento IN ('pago_confirmado_en_custodia','en_camino','en_sitio','completado')
-  AND pago_estado='pendiente';
