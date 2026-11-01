@@ -1,5 +1,3 @@
-import Logo from "@/components/Logo";
-
 const pasos = [
   { n: "01", title: "Cuéntanos qué pasó", desc: "Describe el problema, adjunta una foto y comparte tu ubicación para encontrar ayuda cerca.", icon: "M12 3v18M3 12h18" },
   { n: "02", title: "Compara profesionales", desc: "Recibe propuestas con precio y tiempo estimado. Revisa perfiles antes de elegir.", icon: "M4 6h16M4 12h16M4 18h10" },
