@@ -24,8 +24,6 @@ export async function POST(req) {
   const me = await getUser(); if (!me) return deny(); if (me.rol !== "profesional") return deny(403);
   const b = await req.json(); b.profesional_id = me.id;
   if (!me.verificado) return j({ error: "Tu cuenta aún no está verificada. Revisaremos tu documento pronto." }, 403);
-  const deuda = await q("SELECT 1 FROM servicios_activos a JOIN cotizaciones c ON c.id=a.cotizacion_aceptada_id WHERE c.profesional_id=$1 AND a.estado_seguimiento='completado' AND a.comision_estado<>'confirmada' LIMIT 1", [me.id]);
-  if (deuda.rowCount) return j({ error: "Tienes una comisión del 10% sin confirmar. Sube tu comprobante de Yape y espera la confirmación para recibir más trabajos." }, 402);
   const precio = Number(b.precio_propuesto);
   if (!b.solicitud_id || !b.profesional_id || !(precio > 0) || !b.tiempo_estimado_llegada) return j({ error: "datos invalidos" }, 400);
   const p = await q("SELECT 1 FROM profesionales WHERE id=$1", [b.profesional_id]);
