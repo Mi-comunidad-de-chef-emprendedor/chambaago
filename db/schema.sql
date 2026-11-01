@@ -71,24 +71,41 @@ CREATE INDEX IF NOT EXISTS idx_resenas_profesional ON resenas(profesional_id, fe
 -- Control de cobro del cliente y liquidación al profesional.
 ALTER TABLE servicios_activos ADD COLUMN IF NOT EXISTS pago_estado VARCHAR(20);
 ALTER TABLE servicios_activos ADD COLUMN IF NOT EXISTS pago_confirmado_at TIMESTAMP;
--- Backfill using the existing service lifecycle before enforcing the new default.
+ALTER TABLE servicios_activos ADD COLUMN IF NOT EXISTS payout_estado VARCHAR(20);
+
+-- Existing completed services belong to the old commission workflow; do not create a second payout for them.
+UPDATE servicios_activos SET payout_estado='legacy'
+WHERE estado_seguimiento='completado' AND payout_estado IS NULL;
+
+-- Services already in progress are preserved as paid; accepted-but-not-started legacy services must submit proof.
 UPDATE servicios_activos
 SET pago_estado='confirmado', pago_confirmado_at=COALESCE(pago_confirmado_at, now())
-WHERE estado_seguimiento IN ('pago_confirmado_en_custodia','en_camino','en_sitio','completado')
+WHERE estado_seguimiento IN ('en_camino','en_sitio','completado')
+  AND (pago_estado IS NULL OR pago_estado='pendiente');
+UPDATE servicios_activos
+SET pago_estado='pendiente', estado_seguimiento='pendiente_pago'
+WHERE estado_seguimiento='pago_confirmado_en_custodia'
   AND (pago_estado IS NULL OR pago_estado='pendiente');
 UPDATE servicios_activos SET pago_estado='pendiente' WHERE pago_estado IS NULL;
+UPDATE servicios_activos SET payout_estado='pendiente' WHERE payout_estado IS NULL;
+
 ALTER TABLE servicios_activos ALTER COLUMN pago_estado SET DEFAULT 'pendiente';
 ALTER TABLE servicios_activos ALTER COLUMN pago_estado SET NOT NULL;
+ALTER TABLE servicios_activos ALTER COLUMN payout_estado SET DEFAULT 'pendiente';
+ALTER TABLE servicios_activos ALTER COLUMN payout_estado SET NOT NULL;
+
 DO $migration$ BEGIN
   IF NOT EXISTS (SELECT 1 FROM pg_constraint WHERE conname='servicios_activos_pago_estado_check') THEN
     ALTER TABLE servicios_activos ADD CONSTRAINT servicios_activos_pago_estado_check
       CHECK (pago_estado IN ('pendiente','en_revision','confirmado','rechazado'));
   END IF;
+  IF NOT EXISTS (SELECT 1 FROM pg_constraint WHERE conname='servicios_activos_payout_estado_check') THEN
+    ALTER TABLE servicios_activos ADD CONSTRAINT servicios_activos_payout_estado_check
+      CHECK (payout_estado IN ('pendiente','enviado','confirmado','legacy'));
+  END IF;
 END $migration$;
+
 ALTER TABLE servicios_activos ADD COLUMN IF NOT EXISTS comprobante_pago_cliente TEXT;
-ALTER TABLE servicios_activos ADD COLUMN IF NOT EXISTS pago_confirmado_at TIMESTAMP;
-ALTER TABLE servicios_activos ADD COLUMN IF NOT EXISTS payout_estado VARCHAR(20) NOT NULL DEFAULT 'pendiente'
-  CHECK (payout_estado IN ('pendiente','enviado','confirmado'));
 ALTER TABLE servicios_activos ADD COLUMN IF NOT EXISTS payout_comprobante TEXT;
 ALTER TABLE servicios_activos ADD COLUMN IF NOT EXISTS payout_enviado_at TIMESTAMP;
 ALTER TABLE servicios_activos ADD COLUMN IF NOT EXISTS payout_confirmado_at TIMESTAMP;
