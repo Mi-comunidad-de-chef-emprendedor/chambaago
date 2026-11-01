@@ -6,6 +6,7 @@ export default function Admin() {
   const [me, setMe] = useState(undefined);
   const [profs, setProfs] = useState([]);
   const [pagos, setPagos] = useState([]);
+  const [paymentProofs, setPaymentProofs] = useState({});
   const [liquidaciones, setLiquidaciones] = useState([]);
   const [err, setErr] = useState("");
   const [busy, setBusy] = useState("");
@@ -35,6 +36,11 @@ export default function Admin() {
   const pago = async (id, accion) => {
     setBusy("pago-" + id); setErr("");
     try { await api("/api/admin/pagos/" + id, { body: { accion } }); await load(); }
+    catch (x) { setErr(x.message); } finally { setBusy(""); }
+  };
+  const verComprobante = async (id) => {
+    setBusy("proof-" + id); setErr("");
+    try { const data = await api("/api/admin/pagos/" + id); setPaymentProofs((prev) => ({ ...prev, [id]: data.comprobante_pago_cliente })); }
     catch (x) { setErr(x.message); } finally { setBusy(""); }
   };
   const enviarLiquidacion = async (id, file) => {
@@ -71,7 +77,7 @@ export default function Admin() {
       <section className="admin-section"><div className="admin-section-title"><div><span className="section-kicker">COBROS</span><h3>Comprobantes de clientes</h3><p>El cliente paga el 100%. Aprueba solo después de verificar el abono recibido.</p></div><span className="tag">{pagos.length} por revisar</span></div>
         {!pagos.length && <p className="empty-state">No hay comprobantes pendientes de revisión.</p>}
         <div className="admin-list">{pagos.map((p) => <article className="admin-item" key={p.id}><div className="admin-item-main"><div><h4>Servicio #{p.id} · {p.categoria}</h4><p>Cliente: {p.cliente} ({p.telefono_cliente})</p><small>Profesional: {p.profesional} · Total: S/ {p.precio_propuesto}</small></div><span className="status-chip">PAGO EN REVISIÓN</span></div>
-          {p.comprobante_pago_cliente && <a href={p.comprobante_pago_cliente} target="_blank" rel="noreferrer"><img className="admin-proof" src={p.comprobante_pago_cliente} alt="Comprobante de pago del cliente" /></a>}
+          {paymentProofs[p.id] ? <a href={paymentProofs[p.id]} target="_blank" rel="noreferrer"><img className="admin-proof" src={paymentProofs[p.id]} alt="Comprobante de pago del cliente" /></a> : <button className="sec" disabled={busy==="proof-"+p.id} onClick={() => verComprobante(p.id)}>Ver comprobante</button>}
           <div className="admin-actions"><button className="sec" disabled={busy==="pago-"+p.id} onClick={() => pago(p.id,"rechazar")}>Rechazar comprobante</button><button disabled={busy==="pago-"+p.id} onClick={() => pago(p.id,"confirmar")}>Confirmar pago recibido</button></div>
         </article>)}</div>
       </section>
