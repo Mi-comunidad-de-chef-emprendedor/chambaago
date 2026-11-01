@@ -70,6 +70,7 @@ CREATE INDEX IF NOT EXISTS idx_resenas_profesional ON resenas(profesional_id, fe
 
 -- Control de cobro del cliente y liquidación al profesional.
 ALTER TABLE servicios_activos ADD COLUMN IF NOT EXISTS pago_estado VARCHAR(20);
+ALTER TABLE servicios_activos ADD COLUMN IF NOT EXISTS pago_confirmado_at TIMESTAMP;
 -- Backfill using the existing service lifecycle before enforcing the new default.
 UPDATE servicios_activos
 SET pago_estado='confirmado', pago_confirmado_at=COALESCE(pago_confirmado_at, now())
