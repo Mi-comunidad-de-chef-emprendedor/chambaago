@@ -73,19 +73,16 @@ ALTER TABLE servicios_activos ADD COLUMN IF NOT EXISTS pago_estado VARCHAR(20);
 ALTER TABLE servicios_activos ADD COLUMN IF NOT EXISTS pago_confirmado_at TIMESTAMP;
 ALTER TABLE servicios_activos ADD COLUMN IF NOT EXISTS payout_estado VARCHAR(20);
 
--- Existing completed services belong to the old commission workflow; do not create a second payout for them.
-UPDATE servicios_activos SET payout_estado='legacy'
-WHERE estado_seguimiento='completado' AND payout_estado IS NULL;
-
--- Services already in progress are preserved as paid; accepted-but-not-started legacy services must submit proof.
+-- Preserve jobs already underway under the previous workflow; they must not receive a second payout.
 UPDATE servicios_activos
-SET pago_estado='confirmado', pago_confirmado_at=COALESCE(pago_confirmado_at, now())
+SET pago_estado='legacy', payout_estado='legacy'
 WHERE estado_seguimiento IN ('en_camino','en_sitio','completado')
-  AND (pago_estado IS NULL OR pago_estado='pendiente');
+  AND (pago_estado IS NULL OR payout_estado IS NULL);
+
+-- Accepted jobs that had not started must submit a receipt through the new approval process.
 UPDATE servicios_activos
 SET pago_estado='pendiente', estado_seguimiento='pendiente_pago'
-WHERE estado_seguimiento='pago_confirmado_en_custodia'
-  AND (pago_estado IS NULL OR pago_estado='pendiente');
+WHERE estado_seguimiento='pago_confirmado_en_custodia' AND pago_estado IS NULL;
 UPDATE servicios_activos SET pago_estado='pendiente' WHERE pago_estado IS NULL;
 UPDATE servicios_activos SET payout_estado='pendiente' WHERE payout_estado IS NULL;
 
@@ -97,7 +94,7 @@ ALTER TABLE servicios_activos ALTER COLUMN payout_estado SET NOT NULL;
 DO $migration$ BEGIN
   IF NOT EXISTS (SELECT 1 FROM pg_constraint WHERE conname='servicios_activos_pago_estado_check') THEN
     ALTER TABLE servicios_activos ADD CONSTRAINT servicios_activos_pago_estado_check
-      CHECK (pago_estado IN ('pendiente','en_revision','confirmado','rechazado'));
+      CHECK (pago_estado IN ('pendiente','en_revision','confirmado','rechazado','legacy'));
   END IF;
   IF NOT EXISTS (SELECT 1 FROM pg_constraint WHERE conname='servicios_activos_payout_estado_check') THEN
     ALTER TABLE servicios_activos ADD CONSTRAINT servicios_activos_payout_estado_check
