@@ -61,6 +61,10 @@ export async function POST(request) {
     return Response.json({ error: "Invalid JSON" }, { status: 400 });
   }
 
+  if (!payload || typeof payload !== "object" || !Array.isArray(payload.entry)) {
+    return Response.json({ error: "Invalid webhook payload" }, { status: 400 });
+  }
+
   const messages = [];
   const statuses = [];
   for (const entry of payload.entry || []) {
