@@ -88,7 +88,7 @@ export default function Prof() {
         <div className="workspace-list">{servs.map((a) => <article className="workspace-card" key={a.id}>
           <div className="workspace-card-head"><div><small>ORDEN #{a.id}</small><h4>{a.categoria}</h4><p>{a.direccion_texto}</p></div><span className="tag">{ESTADO[a.estado_seguimiento] || a.estado_seguimiento}</span></div>
           {a.cliente_latitud && <a className="text-link" href={mapa(a.cliente_latitud,a.cliente_longitud)} target="_blank" rel="noreferrer">Abrir ruta al domicilio →</a>}
-          <div className="earning-row"><div><small>Recibirás (90%)</small><strong>S/ {(Number(a.precio_propuesto)-Number(a.comision_plataforma)).toFixed(2)}</strong></div><div><small>Comisión plataforma (10%)</small><strong>S/ {Number(a.comision_plataforma).toFixed(2)}</strong></div></div>
+          <div className="earning-row"><div><small>Recibirás (90%)</small><strong>S/ {Number(a.monto_profesional ?? (Number(a.precio_propuesto)*0.9)).toFixed(2)}</strong></div><div><small>Comisión plataforma (10%)</small><strong>S/ {Number(a.comision_plataforma).toFixed(2)}</strong></div></div>
           {a.pago_estado === "legacy" && <p className="payment-wait">Servicio anterior al nuevo flujo de pagos. Se conserva su seguimiento y no se genera una segunda liquidación.</p>}
           {a.pago_estado === "pendiente" && <p className="payment-wait">Esperando que el cliente envíe el comprobante del pago.</p>}
           {a.pago_estado === "en_revision" && <p className="payment-wait">El cliente envió su comprobante. Administración está verificando el abono antes de habilitar el trabajo.</p>}
