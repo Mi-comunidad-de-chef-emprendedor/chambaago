@@ -10,31 +10,31 @@ export default function ChambaagoHome() {
       name: 'Luis', 
       title: 'Mecánico Experto', 
       desc: 'Profesionales verificados, verificadoras y certificadores.', 
-      img: '/team/luis.png' 
+      img: '/chambaago-logo.svg' 
     },
     { 
       name: 'Ana', 
       title: 'Limpieza Profunda', 
       desc: 'Conoce a los profesionales certificados que simplifican tu vida.', 
-      img: '/team/ana.png' 
+      img: '/chambaago-logo.svg' 
     },
     { 
       name: 'Isabel', 
       title: 'Soporte Técnico', 
       desc: 'Conoce a los profesionales certificados que simplifican tu vida.', 
-      img: '/team/isabel.png' 
+      img: '/chambaago-logo.svg' 
     },
     { 
       name: 'David', 
       title: 'Entrega Rápida', 
       desc: 'Conoce a profesionales certificados que necesitan servicios.', 
-      img: '/team/david.png' 
+      img: '/chambaago-logo.svg' 
     },
     { 
       name: 'Jorge', 
       title: 'Jardinería y Paisajismo', 
       desc: 'Prestaciones para jardinería y paisajismo.', 
-      img: '/team/jorge.png' 
+      img: '/chambaago-logo.svg' 
     },
   ];
 
@@ -48,7 +48,7 @@ export default function ChambaagoHome() {
           <div className="flex items-center space-x-3 cursor-pointer">
             <div className="w-12 h-12 relative rounded-xl overflow-hidden shadow-sm">
               <Image 
-                src="/logo.png" 
+                src="/chambaago-logo.svg" 
                 alt="Chambaago Logo" 
                 fill
                 className="object-cover"
