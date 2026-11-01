@@ -89,7 +89,9 @@ export default function Prof() {
           <div className="workspace-card-head"><div><small>ORDEN #{a.id}</small><h4>{a.categoria}</h4><p>{a.direccion_texto}</p></div><span className="tag">{ESTADO[a.estado_seguimiento] || a.estado_seguimiento}</span></div>
           {a.cliente_latitud && <a className="text-link" href={mapa(a.cliente_latitud,a.cliente_longitud)} target="_blank" rel="noreferrer">Abrir ruta al domicilio →</a>}
           <div className="earning-row"><div><small>Recibirás (90%)</small><strong>S/ {(Number(a.precio_propuesto)-Number(a.comision_plataforma)).toFixed(2)}</strong></div><div><small>Comisión plataforma (10%)</small><strong>S/ {Number(a.comision_plataforma).toFixed(2)}</strong></div></div>
-          {a.pago_estado !== "confirmado" && <p className="payment-wait">El cliente envió su comprobante. Espera la aprobación de administración antes de desplazarte.</p>}
+          {a.pago_estado === "pendiente" && <p className="payment-wait">Esperando que el cliente envíe el comprobante del pago.</p>}
+          {a.pago_estado === "en_revision" && <p className="payment-wait">El cliente envió su comprobante. Administración está verificando el abono antes de habilitar el trabajo.</p>}
+          {a.pago_estado === "rechazado" && <p className="payment-wait">El comprobante del cliente fue rechazado. Debe enviar uno válido antes de iniciar el servicio.</p>}
           {a.pago_estado === "confirmado" && a.estado_seguimiento === "pago_confirmado_en_custodia" && <button disabled={busy==="estado-"+a.id} onClick={() => estado(a.id,"en_camino")}>Iniciar ruta</button>}
           {a.pago_estado === "confirmado" && a.estado_seguimiento === "en_camino" && <button disabled={busy==="estado-"+a.id} onClick={() => estado(a.id,"en_sitio")}>Confirmar llegada al domicilio</button>}
           {a.pago_estado === "confirmado" && a.estado_seguimiento === "en_sitio" && <button disabled={busy==="estado-"+a.id} onClick={() => estado(a.id,"completado")}>Terminar trabajo</button>}
