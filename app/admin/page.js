@@ -6,23 +6,30 @@ export default function Admin() {
   const [me, setMe] = useState(undefined);
   const [profs, setProfs] = useState([]);
   const [pagos, setPagos] = useState([]);
+  const [pagosOffset, setPagosOffset] = useState(0);
+  const [pagosHasNext, setPagosHasNext] = useState(false);
   const [paymentProofs, setPaymentProofs] = useState({});
   const [liquidaciones, setLiquidaciones] = useState([]);
   const [err, setErr] = useState("");
   const [busy, setBusy] = useState("");
 
   const load = useCallback(async () => {
+    setErr("");
     const results = await Promise.allSettled([
       api("/api/admin/profesionales"),
-      api("/api/admin/pagos"),
+      api(`/api/admin/pagos?limit=31&offset=${pagosOffset}`),
       api("/api/admin/liquidaciones"),
     ]);
-    setProfs(results[0].status === "fulfilled" ? results[0].value : []);
-    setPagos(results[1].status === "fulfilled" ? results[1].value : []);
-    setLiquidaciones(results[2].status === "fulfilled" ? results[2].value : []);
+    setProfs((prev) => results[0].status === "fulfilled" ? results[0].value : prev);
+    if (results[1].status === "fulfilled") {
+      const paymentRows = results[1].value;
+      setPagos(paymentRows.slice(0, 30));
+      setPagosHasNext(paymentRows.length > 30);
+    }
+    setLiquidaciones((prev) => results[2].status === "fulfilled" ? results[2].value : prev);
     const failed = results.find((r) => r.status === "rejected");
     if (failed) setErr(failed.reason?.message || "No se pudieron actualizar todos los paneles");
-  }, []);
+  }, [pagosOffset]);
 
   useEffect(() => {
     api("/api/me").then((m) => { setMe(m); if (m?.admin) load(); }).catch(() => setMe(null));
@@ -80,6 +87,11 @@ export default function Admin() {
           {paymentProofs[p.id] ? <a href={paymentProofs[p.id]} target="_blank" rel="noreferrer"><img className="admin-proof" src={paymentProofs[p.id]} alt="Comprobante de pago del cliente" /></a> : <button className="sec" disabled={busy==="proof-"+p.id} onClick={() => verComprobante(p.id)}>Ver comprobante</button>}
           <div className="admin-actions"><button className="sec" disabled={busy==="pago-"+p.id} onClick={() => pago(p.id,"rechazar")}>Rechazar comprobante</button><button disabled={busy==="pago-"+p.id} onClick={() => pago(p.id,"confirmar")}>Confirmar pago recibido</button></div>
         </article>)}</div>
+        <div className="admin-actions">
+          <button className="sec" disabled={pagosOffset === 0 || Boolean(busy)} onClick={() => setPagosOffset((value) => Math.max(0, value - 30))}>Anterior</button>
+          <span className="admin-hint">Mostrando {pagos.length ? pagosOffset + 1 : 0}–{pagosOffset + pagos.length}</span>
+          <button disabled={!pagosHasNext || Boolean(busy)} onClick={() => setPagosOffset((value) => value + 30)}>Siguiente</button>
+        </div>
       </section>
 
       <section className="admin-section"><div className="admin-section-title"><div><span className="section-kicker">LIQUIDACIONES</span><h3>Transferencias a profesionales</h3><p>Tras completar el servicio y recibir la reseña del cliente, transfiere manualmente el 90% y registra el comprobante.</p></div><span className="tag">{liquidaciones.length} pendientes</span></div>
