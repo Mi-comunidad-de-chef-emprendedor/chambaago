@@ -16,8 +16,9 @@ export default function Cliente() {
   const ver = async (id) => setCots({ ...cots, [id]: await api("/api/cotizaciones?solicitud_id=" + id) });
   const aceptar = async (id) => { try { setPago(await api(`/api/cotizaciones/${id}/aceptar`, { body: {} })); load(); } catch (x) { setErr(x.message); } };
   return (<div className="customer-workspace"><p>Hola, {u.nombre} · <a href="#" onClick={() => setU(null)}>salir</a></p>
-    {pago && <div className="card"><h3>Paga por Yape para confirmar</h3><p>Monto: <b>S/ {pago.total}</b><br />Yape: <b>{pago.pago.yape}</b> a nombre de {pago.pago.titular}<br />Referencia: {pago.pago.referencia}</p>
-      <a href={pago.whatsapp} target="_blank">Enviar comprobante por WhatsApp</a> · <a href="#" onClick={() => setPago(null)}>cerrar</a></div>}
+    {pago && <div className="card"><h3>Cotización aceptada</h3><p>Total del servicio: <b>S/ {pago.total}</b><br />Referencia: {pago.pago.referencia}</p>
+      {cfgError ? <p className="err">{cfgError}</p> : <p>Yape: <b>{pago.pago.yape}</b> · Titular: {pago.pago.titular}. Adjunta el comprobante en la tarjeta del servicio.</p>}
+      <a href={pago.whatsapp} target="_blank" rel="noreferrer">Contactar a administración por WhatsApp</a> · <button type="button" className="sec" onClick={() => setPago(null)}>Cerrar</button></div>}
     <form className="card" onSubmit={crear}><h2>Nueva solicitud</h2>
       <input placeholder="Categoría (ej. Gasfitería)" required onChange={set("categoria")} /><textarea placeholder="Describe el problema" required onChange={set("descripcion")} />
       <input placeholder="Dirección" required onChange={set("direccion_texto")} /><label>Foto del problema (obligatoria)<input type="file" accept="image/*" required onChange={async (e) => { try { setF({ ...f, url_evidencia: await foto(e.target.files[0]) }); } catch (x) { setErr(x.message); } }} /></label>
