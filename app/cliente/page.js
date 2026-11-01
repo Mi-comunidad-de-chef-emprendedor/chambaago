@@ -29,5 +29,16 @@ export default function Cliente() {
       {(cots[s.id] || []).map((c) => (<div className="row" key={c.id}><span>{c.nombre} ({c.especialidad}){c.verificado ? " ✔" : ""} · S/ {c.precio_propuesto} · llega en {c.tiempo_estimado_llegada}</span>
         {s.estado === "abierta" && <button onClick={() => aceptar(c.id)}>Aceptar</button>}</div>))}</div>))}
     <h2>Servicios activos</h2>
-    {servs.map((a) => (<div className="card" key={a.id}><b>{a.categoria}</b> · S/ {a.precio_propuesto}<br /><span className="tag">{SEG[a.estado_seguimiento] || a.estado_seguimiento}</span> · llega en {a.tiempo_estimado_llegada}{a.profesional_latitud && a.estado_seguimiento !== "completado" && <> · <a href={verMapa(a.profesional_latitud, a.profesional_longitud)} target="_blank">Ver dónde viene el profesional</a></>}</div>))}</div>);
+    {servs.map((a) => (<div className="card" key={a.id}>
+      <b>{a.categoria}</b> · S/ {a.precio_propuesto}<br />
+      <span className="tag">{a.estado_seguimiento === "completado" ? (a.resena_id ? "Cerrado" : "Pendiente de reseña") : (SEG[a.estado_seguimiento] || a.estado_seguimiento)}</span> · llega en {a.tiempo_estimado_llegada}
+      {a.profesional_latitud && a.estado_seguimiento !== "completado" && <> · <a href={verMapa(a.profesional_latitud, a.profesional_longitud)} target="_blank" rel="noreferrer">Ver dónde viene el profesional</a></>}
+      {a.estado_seguimiento === "completado" && !a.resena_id && <form className="review-form" onSubmit={async (e) => { e.preventDefault(); const d = new FormData(e.currentTarget); try { setErr(""); await api("/api/servicios/" + a.id + "/resena", { body: { calificacion: d.get("calificacion"), comentario: d.get("comentario") } }); await load(); } catch (x) { setErr(x.message); } }}>
+        <h3>Tu opinión cierra este servicio</h3><p>Califica la atención y deja un comentario para completar el historial.</p>
+        <label>Calificación<select name="calificacion" defaultValue="5" required><option value="5">★★★★★ · Excelente</option><option value="4">★★★★☆ · Muy bueno</option><option value="3">★★★☆☆ · Bueno</option><option value="2">★★☆☆☆ · Regular</option><option value="1">★☆☆☆☆ · Malo</option></select></label>
+        <label>Comentario<textarea name="comentario" minLength="8" maxLength="1200" placeholder="Cuéntanos cómo fue el servicio..." required /></label>
+        <button>Enviar reseña y cerrar servicio</button>
+      </form>}
+      {a.resena_id && <div className="review-saved"><strong>Tu valoración: {"★".repeat(a.calificacion)}{"☆".repeat(5-a.calificacion)}</strong><p>{a.resena_comentario}</p><small>Servicio cerrado correctamente</small></div>}
+    </div>))}</div>);
 }
