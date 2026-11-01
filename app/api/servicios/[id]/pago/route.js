@@ -1,5 +1,6 @@
 import { q } from "@/lib/db";
 import { getUser, deny } from "@/lib/auth";
+import { validateImageDataUrl } from "@/lib/image";
 export async function POST(req, { params }) {
   const me = await getUser(); if (!me) return deny(); if (me.rol !== "cliente") return deny(403);
   const { id } = await params;
