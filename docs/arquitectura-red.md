@@ -47,6 +47,11 @@ Configurar en Meta Developers:
 
 Esta rama implementa recepción y registro seguro; no envía respuestas automáticas ni descarga archivos multimedia. Para enviar mensajes por Cloud API se requieren además un Access Token, Phone Number ID, permisos y plantillas aprobadas cuando correspondan.
 
+## Health check
+- Endpoint de salud de la aplicación: `GET /api/health`.
+- Comprueba conectividad real con PostgreSQL (`SELECT 1`) y responde 503 si la base no está disponible.
+- Después de integrar y validar esta rama, configurar el healthcheck del servicio Railway en `/api/health` en lugar de usar solamente `/`.
+
 ## Controles antes de producción
 - CI: `npm ci` y `npm run build` en pushes de ramas de trabajo y PR hacia `develop`/ `main`.
 - Probar webhook con una solicitud real de Meta; no basta con un build correcto.
