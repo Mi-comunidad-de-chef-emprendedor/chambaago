@@ -82,3 +82,9 @@ CREATE INDEX IF NOT EXISTS idx_servicios_pago_estado ON servicios_activos(pago_e
 CREATE INDEX IF NOT EXISTS idx_servicios_payout_estado ON servicios_activos(payout_estado);
 
 ALTER TABLE servicios_activos ALTER COLUMN estado_seguimiento SET DEFAULT 'pendiente_pago';
+
+-- Preserve as paid the legacy services that were already running before payment review was introduced.
+UPDATE servicios_activos
+SET pago_estado='confirmado', pago_confirmado_at=COALESCE(pago_confirmado_at, now())
+WHERE estado_seguimiento IN ('pago_confirmado_en_custodia','en_camino','en_sitio','completado')
+  AND pago_estado='pendiente';
