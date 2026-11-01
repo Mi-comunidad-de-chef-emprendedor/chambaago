@@ -1,0 +1,8 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128" role="img" aria-labelledby="title">
+  <title id="title">CHAMBAAGO</title>
+  <defs><linearGradient id="g" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#0b5fff"/><stop offset="1" stop-color="#11a6a0"/></linearGradient></defs>
+  <rect width="128" height="128" rx="28" fill="url(#g)"/>
+  <path d="M31 68 64 37l33 31v30H73V78H55v20H31z" fill="#fff"/>
+  <path d="M49 54h30" stroke="#fff" stroke-width="7" stroke-linecap="round"/>
+  <circle cx="91" cy="34" r="10" fill="#fbbf24"/>
+</svg>
