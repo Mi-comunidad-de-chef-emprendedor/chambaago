@@ -79,12 +79,12 @@ WHERE estado_seguimiento IN ('pago_confirmado_en_custodia','en_camino','en_sitio
 UPDATE servicios_activos SET pago_estado='pendiente' WHERE pago_estado IS NULL;
 ALTER TABLE servicios_activos ALTER COLUMN pago_estado SET DEFAULT 'pendiente';
 ALTER TABLE servicios_activos ALTER COLUMN pago_estado SET NOT NULL;
-DO $ BEGIN
+DO $migration$ BEGIN
   IF NOT EXISTS (SELECT 1 FROM pg_constraint WHERE conname='servicios_activos_pago_estado_check') THEN
     ALTER TABLE servicios_activos ADD CONSTRAINT servicios_activos_pago_estado_check
       CHECK (pago_estado IN ('pendiente','en_revision','confirmado','rechazado'));
   END IF;
-END $;
+END $migration$;
 ALTER TABLE servicios_activos ADD COLUMN IF NOT EXISTS comprobante_pago_cliente TEXT;
 ALTER TABLE servicios_activos ADD COLUMN IF NOT EXISTS pago_confirmado_at TIMESTAMP;
 ALTER TABLE servicios_activos ADD COLUMN IF NOT EXISTS payout_estado VARCHAR(20) NOT NULL DEFAULT 'pendiente'
