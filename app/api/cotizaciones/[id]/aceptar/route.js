@@ -2,7 +2,7 @@ import { pool, cfg } from "@/lib/db";
 import { getUser, deny } from "@/lib/auth";
 const j = (d, s = 200) => Response.json(d, { status: s });
 export async function POST(req, { params }) {
-  const me = await getUser(); if (!me) return deny(); const { id } = await params; const cliente_id = me.id;
+  const me = await getUser(); if (!me) return deny(); if (me.rol !== "cliente") return deny(403); const { id } = await params; const cliente_id = me.id;
   const c = await pool.connect();
   try {
     await c.query("BEGIN");
