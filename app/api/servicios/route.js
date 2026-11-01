@@ -5,7 +5,8 @@ export async function GET() {
   const f = [me.rol === "cliente" ? "s.cliente_id" : "c.profesional_id", me.id];
   const r = await q(`SELECT a.id,a.solicitud_id,a.estado_seguimiento,a.comision_estado,a.fecha_completado,a.cerrado_at,
       a.cliente_latitud,a.cliente_longitud,a.profesional_latitud,a.profesional_longitud,
-      a.pago_estado,a.pago_confirmado_at,a.payout_estado,\n      CASE WHEN $2='profesional' THEN a.payout_comprobante ELSE NULL END AS payout_comprobante,a.payout_enviado_at,a.payout_confirmado_at,
+      a.pago_estado,a.pago_confirmado_at,a.payout_estado,
+      CASE WHEN $2='profesional' THEN a.payout_comprobante ELSE NULL END AS payout_comprobante,a.payout_enviado_at,a.payout_confirmado_at,
       s.categoria,s.direccion_texto,c.precio_propuesto,c.comision_plataforma,c.tiempo_estimado_llegada,
       c.profesional_id,r.id AS resena_id,r.calificacion,r.comentario AS resena_comentario,r.fecha_creacion AS resena_fecha
     FROM servicios_activos a
