@@ -5,7 +5,7 @@ export async function GET(req, { params }) {
   const me = await getUser(); if (!me) return deny(); if (!me.admin) return deny(403);
   const { id } = await params;
   if (!/^\\d+$/.test(String(id)) || Number(id) < 1 || Number(id) > 2147483647) return Response.json({ error: "Servicio no encontrado" }, { status: 404 });
-  const r = await q("SELECT id,comprobante_pago_cliente FROM servicios_activos WHERE id=$1 AND pago_estado='en_revision'", [Number(id)]);
+  const r = await q("SELECT id,comprobante_pago_cliente FROM servicios_activos WHERE id=$1 AND pago_estado='en_revision'", [serviceId]);
   return r.rowCount ? Response.json(r.rows[0]) : Response.json({ error: "Comprobante no disponible" }, { status: 404 });
 }
 
