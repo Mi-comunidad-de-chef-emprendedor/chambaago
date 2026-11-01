@@ -7,7 +7,7 @@ export default function Cliente() {
   const [sols, setSols] = useState([]); const [servs, setServs] = useState([]); const [cots, setCots] = useState({}); const [pago, setPago] = useState(null);
   const [f, setF] = useState({}); const [loc, setLoc] = useState(null); const [err, setErr] = useState(""); const [cfg, setCfg] = useState({});
   const load = useCallback(async () => { if (!u) return;
-    const [nextSols, nextServs, nextCfg] = await Promise.all([api("/api/solicitudes"), api("/api/servicios"), api("/api/config")]); setSols(nextSols); setServs(nextServs); setCfg(nextCfg); }, [u]);
+    const [nextSols, nextServs] = await Promise.all([api("/api/solicitudes"), api("/api/servicios")]); const nextCfg = await api("/api/config").catch(() => ({})); setSols(nextSols); setServs(nextServs); setCfg(nextCfg); }, [u]);
   useEffect(() => { load(); }, [load]);
   if (!ready) return null; if (!u) return <Auth rol="cliente" onUser={setU} />;
   const set = (k) => (e) => setF({ ...f, [k]: e.target.value });
@@ -15,7 +15,7 @@ export default function Cliente() {
   const crear = async (e) => { e.preventDefault(); setErr(""); if (!loc) return setErr("Marca tu ubicación exacta con el GPS"); if (!f.url_evidencia) return setErr("Sube una foto del problema"); try { await api("/api/solicitudes", { body: { ...f, ...loc } }); e.target.reset(); setF({}); setLoc(null); load(); } catch (x) { setErr(x.message); } };
   const ver = async (id) => setCots({ ...cots, [id]: await api("/api/cotizaciones?solicitud_id=" + id) });
   const aceptar = async (id) => { try { setPago(await api(`/api/cotizaciones/${id}/aceptar`, { body: {} })); load(); } catch (x) { setErr(x.message); } };
-  return (<div><p>Hola, {u.nombre} · <a href="#" onClick={() => setU(null)}>salir</a></p>
+  return (<div className="customer-workspace"><p>Hola, {u.nombre} · <a href="#" onClick={() => setU(null)}>salir</a></p>
     {pago && <div className="card"><h3>Paga por Yape para confirmar</h3><p>Monto: <b>S/ {pago.total}</b><br />Yape: <b>{pago.pago.yape}</b> a nombre de {pago.pago.titular}<br />Referencia: {pago.pago.referencia}</p>
       <a href={pago.whatsapp} target="_blank">Enviar comprobante por WhatsApp</a> · <a href="#" onClick={() => setPago(null)}>cerrar</a></div>}
     <form className="card" onSubmit={crear}><h2>Nueva solicitud</h2>
