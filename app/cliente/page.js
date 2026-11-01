@@ -1,13 +1,13 @@
 "use client";
 import { useState, useEffect, useCallback } from "react";
 import { api, useUser, Auth, gps, foto, ver as verMapa } from "@/lib/client";
-const SEG = { pago_confirmado_en_custodia: "Pago en custodia", en_camino: "Profesional en camino", en_sitio: "En el sitio", completado: "Completado" };
+const SEG = { pendiente_pago: "Pago pendiente de aprobación", pago_confirmado_en_custodia: "Pago confirmado en custodia", en_camino: "Profesional en camino", en_sitio: "En el sitio", completado: "Completado" };
 export default function Cliente() {
   const [u, setU, ready] = useUser("cliente");
   const [sols, setSols] = useState([]); const [servs, setServs] = useState([]); const [cots, setCots] = useState({}); const [pago, setPago] = useState(null);
-  const [f, setF] = useState({}); const [loc, setLoc] = useState(null); const [err, setErr] = useState("");
+  const [f, setF] = useState({}); const [loc, setLoc] = useState(null); const [err, setErr] = useState(""); const [cfg, setCfg] = useState({});
   const load = useCallback(async () => { if (!u) return;
-    setSols(await api("/api/solicitudes")); setServs(await api("/api/servicios")); }, [u]);
+    const [nextSols, nextServs, nextCfg] = await Promise.all([api("/api/solicitudes"), api("/api/servicios"), api("/api/config")]); setSols(nextSols); setServs(nextServs); setCfg(nextCfg); }, [u]);
   useEffect(() => { load(); }, [load]);
   if (!ready) return null; if (!u) return <Auth rol="cliente" onUser={setU} />;
   const set = (k) => (e) => setF({ ...f, [k]: e.target.value });
@@ -32,6 +32,9 @@ export default function Cliente() {
     {servs.map((a) => (<div className="card" key={a.id}>
       <b>{a.categoria}</b> · S/ {a.precio_propuesto}<br />
       <span className="tag">{a.estado_seguimiento === "completado" ? (a.resena_id ? "Cerrado" : "Pendiente de reseña") : (SEG[a.estado_seguimiento] || a.estado_seguimiento)}</span> · llega en {a.tiempo_estimado_llegada}
+      {a.pago_estado === "pendiente" || a.pago_estado === "rechazado" ? <div className="payment-box"><h3>Completa el pago del servicio</h3><p>Envía el total acordado por Yape y adjunta el comprobante. Administración verificará el pago antes de habilitar el trabajo.</p><div className="payment-destination"><small>Yape · Titular: {cfg.titular || "Titular configurado"}</small><strong>{cfg.yape || "Número de Yape configurado"}</strong><small>Referencia: CHAMBAAGO-{a.id} · Total: S/ {a.precio_propuesto}</small></div><form onSubmit={async (e) => { e.preventDefault(); const file=e.currentTarget.elements.comprobante.files?.[0]; try { setErr(""); const imagen=await foto(file); await api("/api/servicios/"+a.id+"/pago",{body:{imagen}}); await load(); } catch(x) { setErr(x.message); } }}><label>Comprobante de pago<input name="comprobante" type="file" accept="image/png,image/jpeg,image/webp" required /></label><button>Enviar comprobante para revisión</button></form></div> : null}
+      {a.pago_estado === "en_revision" && <p className="payment-wait">Comprobante recibido. Estamos verificando el pago antes de iniciar el servicio.</p>}
+      {a.pago_estado === "confirmado" && <p className="payment-ok">✓ Pago verificado por administración. El profesional ya puede iniciar el servicio.</p>}
       {a.profesional_latitud && a.estado_seguimiento !== "completado" && <> · <a href={verMapa(a.profesional_latitud, a.profesional_longitud)} target="_blank" rel="noreferrer">Ver dónde viene el profesional</a></>}
       {a.estado_seguimiento === "completado" && !a.resena_id && <form className="review-form" onSubmit={async (e) => { e.preventDefault(); const d = new FormData(e.currentTarget); try { setErr(""); await api("/api/servicios/" + a.id + "/resena", { body: { calificacion: d.get("calificacion"), comentario: d.get("comentario") } }); await load(); } catch (x) { setErr(x.message); } }}>
         <h3>Tu opinión cierra este servicio</h3><p>Califica la atención y deja un comentario para completar el historial.</p>
