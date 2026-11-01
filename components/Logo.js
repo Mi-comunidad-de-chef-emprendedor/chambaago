@@ -1,25 +1,19 @@
-
 'use client';
 
 import React from 'react';
 import Image from 'next/image';
 
-interface LogoProps {
-  className?: string;
-  withText?: boolean;
-}
-
-export default function LogoChambaago({ className = '', withText = true }: LogoProps) {
+export default function LogoChambaago({ className = '', withText = true } = {}) {
   return (
     <div className={`flex items-center space-x-3 select-none ${className}`}>
       {/* Contenedor del Isotipo del Logo */}
       <div className="relative w-12 h-12 md:w-14 md:h-14 transition-transform hover:scale-105 duration-200">
         <div className="absolute inset-0 bg-gradient-to-br from-[#5bbbb9] to-[#3a8b89] rounded-2xl shadow-md overflow-hidden flex items-center justify-center">
-          <Image 
-            src="/logo.png" 
-            alt="Chambaago Logo Oficial" 
+          <Image
+            src="/logo.png"
+            alt="Chambaago Logo Oficial"
             fill
-            sizes="(max-w-7xl) 100vw"
+            sizes="(max-width: 1280px) 100vw, 56px"
             priority
             className="object-cover p-1.5"
           />
