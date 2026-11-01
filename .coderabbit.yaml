@@ -1,0 +1,23 @@
+language: en-US
+
+reviews:
+  profile: assertive
+  request_changes_workflow: true
+  high_level_summary: true
+  review_status: true
+  auto_review:
+    enabled: true
+    drafts: false
+    base_branches:
+      - main
+      - landing-profesional
+
+path_instructions:
+  - path: "app/**/*.{js,jsx,ts,tsx}"
+    instructions: "Review authentication, authorization, server-side validation, API security, session handling, and protection of customer and professional data. Flag injection, XSS, CSRF, insecure object access, and exposure of secrets or personal data."
+  - path: "components/**/*.{js,jsx,ts,tsx}"
+    instructions: "Review React correctness, responsive behavior, accessibility, safe rendering of user content, and whether displayed payment or service states are confirmed by the backend."
+  - path: "db/**/*.{js,mjs,sql}"
+    instructions: "Review SQL injection, migration safety, idempotency, transactions, referential integrity, and data-loss risks. Never recommend destructive migrations without a backup and recovery plan."
+  - path: ".github/workflows/**/*.{yml,yaml}"
+    instructions: "Review least-privilege permissions, immutable action pins, secret exposure risks, untrusted pull request handling, and production deployment gates."
