@@ -8,7 +8,7 @@ export default function Cliente() {
   const [f, setF] = useState({}); const [loc, setLoc] = useState(null); const [err, setErr] = useState(""); const [cfg, setCfg] = useState({});
   const load = useCallback(async () => { if (!u) return;
     const [nextSols, nextServs] = await Promise.all([api("/api/solicitudes"), api("/api/servicios")]); const nextCfg = await api("/api/config").catch(() => ({})); setSols(nextSols); setServs(nextServs); setCfg(nextCfg); }, [u]);
-  useEffect(() => { load(); }, [load]);
+  useEffect(() => { load().catch((x) => setErr(x.message)); }, [load]);
   if (!ready) return null; if (!u) return <Auth rol="cliente" onUser={setU} />;
   const set = (k) => (e) => setF({ ...f, [k]: e.target.value });
   const ubicar = async () => { setErr(""); try { setLoc(await gps()); } catch (x) { setErr(x.message); } };
