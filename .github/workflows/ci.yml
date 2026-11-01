@@ -2,9 +2,14 @@ name: CHAMBAAGO CI
 
 on:
   pull_request:
-    branches: [main, landing-profesional]
+    branches: [main, develop]
   push:
-    branches: [main, landing-profesional]
+    branches:
+      - main
+      - develop
+      - 'feature/**'
+      - 'fix/**'
+      - 'release/**'
 
 permissions:
   contents: read
