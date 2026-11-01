@@ -8,9 +8,9 @@ export default function Prof() {
   const load = useCallback(async () => { if (!u) return;
     setA(await api("/api/solicitudes")); setM(await api("/api/cotizaciones?mias=1")); setS(await api("/api/servicios")); }, [u]);
   useEffect(() => { load(); }, [load]);
+  useEffect(() => { const act = Boolean(u) && servs.some((a) => a.estado_seguimiento === "en_camino"); if (!act) return;
+    const t = setInterval(async () => { try { const p = await gps(); for (const a of servs) if (a.estado_seguimiento === "en_camino") await api("/api/servicios/" + a.id, { method: "PATCH", body: { profesional_latitud: p.latitud, profesional_longitud: p.longitud } }); } catch {} }, 20000); return () => clearInterval(t); }, [servs, u]);
   if (!ready) return null; if (!u) return <Auth rol="profesional" onUser={setU} />;
-  useEffect(() => { const act = servs.some((a) => a.estado_seguimiento === "en_camino"); if (!act) return;
-    const t = setInterval(async () => { try { const p = await gps(); for (const a of servs) if (a.estado_seguimiento === "en_camino") await api("/api/servicios/" + a.id, { method: "PATCH", body: { profesional_latitud: p.latitud, profesional_longitud: p.longitud } }); } catch {} }, 20000); return () => clearInterval(t); }, [servs]);
   const cotizadas = new Set(mis.map((c) => c.solicitud_id));
   const enviar = async (e, sid) => { e.preventDefault(); setErr(""); const d = new FormData(e.target);
     try { await api("/api/cotizaciones", { body: { solicitud_id: sid, precio_propuesto: d.get("p"), tiempo_estimado_llegada: d.get("t") + " min" } }); load(); } catch (x) { setErr(x.message); } };
