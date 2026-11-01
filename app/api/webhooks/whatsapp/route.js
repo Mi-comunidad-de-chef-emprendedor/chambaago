@@ -35,7 +35,15 @@ export async function POST(request) {
     return Response.json({ error: "WhatsApp webhook is not configured" }, { status: 503 });
   }
 
+  const contentLength = Number(request.headers.get("content-length") || 0);
+  if (contentLength > 1_000_000) {
+    return Response.json({ error: "Payload too large" }, { status: 413 });
+  }
+
   const rawBody = await request.text();
+  if (Buffer.byteLength(rawBody, "utf8") > 1_000_000) {
+    return Response.json({ error: "Payload too large" }, { status: 413 });
+  }
   const suppliedSignature = request.headers.get("x-hub-signature-256") || "";
   const expectedSignature = "sha256=" + crypto
     .createHmac("sha256", appSecret)
@@ -79,8 +87,9 @@ export async function POST(request) {
         ?? message.audio?.id
         ?? message.video?.id
         ?? null;
-      const occurredAt = message.timestamp
-        ? new Date(Number(message.timestamp) * 1000)
+      const messageTimestamp = Number(message.timestamp);
+      const occurredAt = Number.isFinite(messageTimestamp) && messageTimestamp > 0
+        ? new Date(messageTimestamp * 1000)
         : null;
 
       await client.query(
@@ -94,8 +103,9 @@ export async function POST(request) {
 
     for (const status of statuses) {
       if (!status.id || !status.status) continue;
-      const occurredAt = status.timestamp
-        ? new Date(Number(status.timestamp) * 1000)
+      const statusTimestamp = Number(status.timestamp);
+      const occurredAt = Number.isFinite(statusTimestamp) && statusTimestamp > 0
+        ? new Date(statusTimestamp * 1000)
         : null;
       const eventId = `status:${status.id}:${status.status}:${status.timestamp || "unknown"}`;
 
