@@ -49,7 +49,7 @@ export default function ChambaagoHome() {
             <div className="w-12 h-12 relative rounded-xl overflow-hidden shadow-sm">
               <Image 
                 src="/chambaago-logo.svg" 
-                alt="Chambaago Logo" 
+                alt="" 
                 fill
                 className="object-cover"
               />
@@ -133,7 +133,7 @@ export default function ChambaagoHome() {
                   <div className="w-20 h-20 relative mx-auto mb-4 rounded-full overflow-hidden border-2 border-gray-100 bg-gray-50">
                     <Image 
                       src={prof.img} 
-                      alt={prof.name}
+                      alt=""
                       fill
                       className="object-cover"
                     />
