@@ -17,9 +17,9 @@ export async function POST(req, { params }) {
   if (!Number.isInteger(serviceId) || serviceId < 1 || serviceId > 2147483647) return Response.json({ error: "Servicio no encontrado" }, { status: 404 });
   if (!["confirmar","rechazar"].includes(accion)) return Response.json({ error: "Acción inválida" }, { status: 400 });
   const next = accion === "confirmar" ? "confirmado" : "rechazado";
-  const r = await q(`UPDATE servicios_activos SET pago_estado=$2,
-    pago_confirmado_at=CASE WHEN $2='confirmado' THEN now() ELSE NULL END,
-    estado_seguimiento=CASE WHEN $2='confirmado' THEN 'pago_confirmado_en_custodia' ELSE estado_seguimiento END
+  const r = await q(`UPDATE servicios_activos SET pago_estado=$2::varchar,
+    pago_confirmado_at=CASE WHEN $2::varchar='confirmado' THEN now() ELSE NULL END,
+    estado_seguimiento=CASE WHEN $2::varchar='confirmado' THEN 'pago_confirmado_en_custodia' ELSE estado_seguimiento END
     WHERE id=$1 AND pago_estado='en_revision' RETURNING id,pago_estado,pago_confirmado_at`, [serviceId,next]);
   return r.rowCount ? Response.json(r.rows[0]) : Response.json({ error: "El comprobante ya fue procesado o no está disponible" }, { status: 409 });
 }
