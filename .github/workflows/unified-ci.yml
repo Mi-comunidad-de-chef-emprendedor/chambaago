@@ -1,0 +1,37 @@
+name: Unified CHAMBAAGO CI
+
+on:
+  pull_request:
+    branches: [main]
+  push:
+    branches:
+      - integration/chambaago-unificado
+
+jobs:
+  marketplace:
+    name: Marketplace build (Railway root)
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: npm
+      - run: npm ci
+      - run: npm run build
+
+  agent:
+    name: Agent and chat build (Vercel apps/agent)
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: apps/agent
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+      - uses: corepack enable
+      - run: corepack prepare pnpm@10 --activate
+      - run: pnpm install --frozen-lockfile
+      - run: pnpm run build

@@ -111,3 +111,22 @@ CREATE INDEX IF NOT EXISTS idx_servicios_payout_estado ON servicios_activos(payo
 
 ALTER TABLE servicios_activos ALTER COLUMN estado_seguimiento SET DEFAULT 'pendiente_pago';
 
+
+
+-- WhatsApp Cloud API inbound events. Idempotent by event_id; no raw payloads or media bytes.
+CREATE TABLE IF NOT EXISTS whatsapp_webhook_events (
+    event_id TEXT PRIMARY KEY,
+    event_type VARCHAR(20) NOT NULL CHECK (event_type IN ('message', 'status')),
+    message_id TEXT,
+    sender_phone VARCHAR(32),
+    delivery_status VARCHAR(20),
+    message_type VARCHAR(32),
+    message_text TEXT,
+    media_id TEXT,
+    occurred_at TIMESTAMPTZ,
+    received_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
+);
+CREATE INDEX IF NOT EXISTS idx_whatsapp_events_sender_received
+    ON whatsapp_webhook_events(sender_phone, received_at DESC);
+CREATE INDEX IF NOT EXISTS idx_whatsapp_events_message
+    ON whatsapp_webhook_events(message_id);
